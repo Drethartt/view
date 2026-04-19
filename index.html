@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaView — Link Önizleme</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #121933;
+      --card: rgba(255,255,255,0.08);
+      --card-strong: rgba(255,255,255,0.12);
+      --text: #eef2ff;
+      --muted: #a8b0d3;
+      --line: rgba(255,255,255,0.12);
+      --accent: #8b5cf6;
+      --accent-2: #ec4899;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top left, rgba(139,92,246,0.18), transparent 30%), radial-gradient(circle at top right, rgba(236,72,153,0.16), transparent 25%), linear-gradient(180deg, #070b16 0%, #0b1020 100%); color: var(--text); min-height: 100%; }
+    a { color: inherit; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 56px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .hero-main {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #f5d0fe;
+      background: rgba(236,72,153,0.12);
+      border: 1px solid rgba(236,72,153,0.2);
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      max-width: 10ch;
+    }
+
+    .lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 58ch;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .url-input {
+      flex: 1 1 520px;
+      min-height: 56px;
+      padding: 0 18px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      outline: none;
+      font-size: 15px;
+    }
+
+    .url-input::placeholder { color: #8f98c1; }
+    .url-input:focus { border-color: rgba(139,92,246,0.45); box-shadow: 0 0 0 4px rgba(139,92,246,0.12); }
+
+    .btn {
+      min-height: 56px;
+      padding: 0 18px;
+      border-radius: 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15px;
+      transition: transform .15s ease, opacity .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      color: white;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      box-shadow: 0 12px 28px rgba(139,92,246,0.25);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+      border-color: var(--line);
+    }
+
+    .hero-side {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .mini-card {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .mini-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      margin-top: 22px;
+    }
+
+    .preview-panel { padding: 22px; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .preview-card {
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      overflow: hidden;
+    }
+
+    .preview-media {
+      aspect-ratio: 4 / 5;
+      background: radial-gradient(circle at 20% 20%, rgba(236,72,153,0.2), transparent 30%), linear-gradient(135deg, rgba(139,92,246,0.38), rgba(15,23,42,0.6));
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .preview-media::after {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .media-type {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      padding: 8px 12px;
+      background: rgba(15,23,42,0.7);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    .media-symbol {
+      width: 120px;
+      height: 120px;
+      border-radius: 28px;
+      display: grid;
+      place-items: center;
+      font-size: 54px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(12px);
+    }
+
+    .preview-body {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .meta-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .preview-url {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px dashed rgba(255,255,255,0.16);
+      color: #c7d2fe;
+      word-break: break-all;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notice-panel { padding: 22px; display: grid; gap: 16px; }
+
+    .notice {
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .notice strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .notice p, .notice li {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .notice ul { margin: 0; padding-left: 18px; }
+
+    .status {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .status.show { display: block; }
+    .status.ok { background: rgba(34,197,94,0.1); color: #bbf7d0; border: 1px solid rgba(34,197,94,0.2); }
+    .status.warn { background: rgba(245,158,11,0.1); color: #fde68a; border: 1px solid rgba(245,158,11,0.2); }
+    .status.err { background: rgba(239,68,68,0.1); color: #fecaca; border: 1px solid rgba(239,68,68,0.2); }
+
+    .footer {
+      margin-top: 22px;
+      padding: 18px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    @media (max-width: 900px) {
+      .hero, .grid { grid-template-columns: 1fr; }
+      .wrap { width: min(100% - 20px, 1120px); padding-top: 18px; }
+      .hero-main, .hero-side, .preview-panel, .notice-panel { padding: 18px; }
+      h1 { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="panel hero-main">
+        <div class="badge">Instagram link önizleme arayüzü</div>
+        <h1>Post, reel ve story linklerini düzenli göster.</h1>
+        <p class="lead">
+          Bu sayfa gerçek indirme yapmaz. Girilen Instagram bağlantısını analiz eder, içerik türünü tahmin eder,
+          önizleme kartı oluşturur ve resmi bağlantıyı açma ya da linki kopyalama gibi işlemler sunar.
+        </p>
+
+        <div class="input-row">
+          <input id="urlInput" class="url-input" type="url" placeholder="https://www.instagram.com/reel/... veya /p/... veya /stories/..." />
+          <button id="analyzeBtn" class="btn btn-primary">Analiz Et</button>
+          <button id="clearBtn" class="btn btn-secondary">Temizle</button>
+        </div>
+      </div>
+
+      <div class="panel hero-side">
+        <div class="mini-card">
+          <strong>Desteklenen link tipleri</strong>
+          <p>Post, reel, story ve genel profil linkleri için temel tür algılama yapılır.</p>
+        </div>
+        <div class="mini-card">
+          <strong>Ne işe yarar?</strong>
+          <p>Tek ekranda link doğrulama, kopyalama, yönlendirme ve sade bir vitrin sunar.</p>
+        </div>
+        <div class="mini-card">
+          <strong>Tek dosya</strong>
+          <p>HTML, CSS ve JavaScript aynı dosyada yer alır. Backend gerekmez.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="panel preview-panel">
+        <div class="section-title">
+          <h2>İçerik kartı</h2>
+          <span>Bağlantıya göre güncellenir</span>
+        </div>
+
+        <div id="statusBox" class="status"></div>
+
+        <div class="preview-card">
+          <div class="preview-media">
+            <div id="mediaType" class="media-type">Hazır</div>
+            <div id="mediaSymbol" class="media-symbol">◎</div>
+          </div>
+
+          <div class="preview-body">
+            <div class="meta-row">
+              <div id="typeChip" class="meta-chip">Tür: Bekleniyor</div>
+              <div id="sourceChip" class="meta-chip">Kaynak: Instagram</div>
+            </div>
+
+            <div id="previewUrl" class="preview-url">Henüz bir bağlantı analiz edilmedi.</div>
+
+            <div class="actions">
+              <button id="openBtn" class="btn btn-primary" type="button">Instagram'da Aç</button>
+              <button id="copyBtn" class="btn btn-secondary" type="button">Linki Kopyala</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel notice-panel">
+        <div class="section-title">
+          <h2>Notlar</h2>
+          <span>Güvenli kullanım</span>
+        </div>
+
+        <div class="notice">
+          <strong>Bu sayfa ne yapmaz?</strong>
+          <p>Dosya indirme, video çekme, story kopyalama veya Instagram korumalarını aşma işlemleri yapmaz.</p>
+        </div>
+
+        <div class="notice">
+          <strong>Butonlar</strong>
+          <ul>
+            <li><strong>Analiz Et:</strong> linki doğrular ve türünü tahmin eder.</li>
+            <li><strong>Instagram'da Aç:</strong> bağlantıyı yeni sekmede açar.</li>
+            <li><strong>Linki Kopyala:</strong> panoya kopyalar.</li>
+          </ul>
+        </div>
+
+        <div class="notice">
+          <strong>Tür algılama mantığı</strong>
+          <p><code>/reel/</code>, <code>/p/</code>, <code>/stories/</code> ve profil yapısına göre sınıflandırma yapılır. Bilinmeyen formatlar “genel link” olarak işaretlenir.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Tek dosyalık demo arayüz. İstersen bunu bir sonraki adımda daha premium, mobil uygulama tarzı veya kişisel markana göre yeniden düzenleyebilirim.
+    </div>
+  </div>
+
+  <script>
+    const urlInput = document.getElementById('urlInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const openBtn = document.getElementById('openBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const previewUrl = document.getElementById('previewUrl');
+    const mediaType = document.getElementById('mediaType');
+    const mediaSymbol = document.getElementById('mediaSymbol');
+    const typeChip = document.getElementById('typeChip');
+    const sourceChip = document.getElementById('sourceChip');
+    const statusBox = document.getElementById('statusBox');
+
+    let currentUrl = '';
+
+    function setStatus(message, type = 'ok') {
+      statusBox.textContent = message;
+      statusBox.className = `status show ${type}`;
+    }
+
+    function clearStatus() {
+      statusBox.className = 'status';
+      statusBox.textContent = '';
+    }
+
+    function normalizeInstagramUrl(raw) {
+      const value = raw.trim();
+      if (!value) return { ok: false, reason: 'Önce bir bağlantı gir.' };
+
+      let candidate = value;
+      if (!/^https?:\/\//i.test(candidate)) candidate = 'https://' + candidate;
+
+      try {
+        const parsed = new URL(candidate);
+        const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+        if (host !== 'instagram.com' && host !== 'instagr.am') {
+          return { ok: false, reason: 'Bu bir Instagram bağlantısı gibi görünmüyor.' };
+        }
+        return { ok: true, url: parsed.toString(), parsed };
+      } catch {
+        return { ok: false, reason: 'Bağlantı formatı geçersiz.' };
+      }
+    }
+
+    function detectType(parsedUrl) {
+      const path = parsedUrl.pathname.toLowerCase();
+      if (path.includes('/reel/')) return { label: 'Reel', symbol: '▶' };
+      if (path.includes('/p/')) return { label: 'Post', symbol: '▣' };
+      if (path.includes('/stories/')) return { label: 'Story', symbol: '◉' };
+
+      const parts = path.split('/').filter(Boolean);
+      if (parts.length === 1) return { label: 'Profil', symbol: '👤' };
+      return { label: 'Genel Link', symbol: '◎' };
+    }
+
+    function updatePreview(url, parsed) {
+      const type = detectType(parsed);
+      currentUrl = url;
+      previewUrl.textContent = url;
+      mediaType.textContent = type.label;
+      mediaSymbol.textContent = type.symbol;
+      typeChip.textContent = `Tür: ${type.label}`;
+      sourceChip.textContent = `Host: ${parsed.hostname.replace(/^www\./, '')}`;
+      setStatus(`Bağlantı doğrulandı. Algılanan içerik türü: ${type.label}.`, 'ok');
+    }
+
+    function resetPreview() {
+      currentUrl = '';
+      urlInput.value = '';
+      previewUrl.textContent = 'Henüz bir bağlantı analiz edilmedi.';
+      mediaType.textContent = 'Hazır';
+      mediaSymbol.textContent = '◎';
+      typeChip.textContent = 'Tür: Bekleniyor';
+      sourceChip.textContent = 'Kaynak: Instagram';
+      clearStatus();
+    }
+
+    analyzeBtn.addEventListener('click', () => {
+      const result = normalizeInstagramUrl(urlInput.value);
+      if (!result.ok) {
+        setStatus(result.reason, 'err');
+        return;
+      }
+      updatePreview(result.url, result.parsed);
+    });
+
+    clearBtn.addEventListener('click', resetPreview);
+
+    openBtn.addEventListener('click', () => {
+      if (!currentUrl) {
+        setStatus('Önce analiz edilecek bir bağlantı gir.', 'warn');
+        return;
+      }
+      window.open(currentUrl, '_blank', 'noopener,noreferrer');
+      setStatus('Bağlantı yeni sekmede açıldı.', 'ok');
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!currentUrl) {
+        setStatus('Kopyalamak için önce bir bağlantı analiz et.', 'warn');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(currentUrl);
+        setStatus('Bağlantı panoya kopyalandı.', 'ok');
+      } catch {
+        setStatus('Kopyalama başarısız oldu. Tarayıcı izni engelliyor olabilir.', 'err');
+      }
+    });
+
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') analyzeBtn.click();
+    });
+  </script>
+</body>
+		</html>
